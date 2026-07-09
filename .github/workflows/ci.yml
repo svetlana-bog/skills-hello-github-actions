@@ -1,0 +1,20 @@
+name: My First GitHub Pipeline
+
+# 1. This defines WHAT triggers the pipeline
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: # Enables the manual "Run workflow" button
+
+# 2. This defines WHAT the pipeline actually does
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+
+      - name: Run a diagnostic test
+        run: echo "The pipeline is running successfully!"
