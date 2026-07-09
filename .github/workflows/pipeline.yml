@@ -1,0 +1,45 @@
+name: Variable Demonstration Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+# 1. Workflow-level variables (Accessible by all jobs)
+env:
+  GLOBAL_NODE_VERSION: '20'
+  APP_ENVIRONMENT: 'Production'
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    # 2. Job-level variables (Accessible only within this job)
+    env:
+      BUILD_COMMAND: 'npm run build'
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Accessing a global workflow variable via env context
+          node-version: ${{ env.GLOBAL_NODE_VERSION }}
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Build
+        # Accessing a job-level variable directly in the shell
+        run: $BUILD_COMMAND
+
+      - name: Debug Environment Info
+        # 3. Step-level variables (Accessible only within this specific step)
+        env:
+          STEP_MESSAGE: 'Compilation complete!'
+        run: |
+          echo "Status: $STEP_MESSAGE"
+          echo "Target environment: ${{ env.APP_ENVIRONMENT }}"
+          echo "Triggered by user: $GITHUB_ACTOR"
+        
